@@ -1,6 +1,6 @@
 # Fewest storage subsets for capacity-achieving private information retrieval from storage-constrained servers
 
-Yitzchak Shmalo, December 2026.
+Yitzchak Shmalo, December 2026. Zenodo: https://doi.org/10.5281/zenodo.24778934
 
 Zhu, Yan, Tang and Miao (IEEE Trans. Inf. Theory 67 (2021), 5370-5386, arXiv:2102.08058) showed that the least
 sub-packetization of a capacity-achieving linear PIR scheme for N storage-constrained servers with replication
