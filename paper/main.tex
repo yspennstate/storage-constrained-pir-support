@@ -1,0 +1,782 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{2.5em}
+
+\begin{document}
+
+\title[Fewest storage subsets for storage-constrained PIR]{Fewest storage subsets for capacity-achieving private
+information retrieval from storage-constrained servers}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering,
+The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+\date{December 2026}
+\hypersetup{pdftitle={Fewest storage subsets for capacity-achieving private information retrieval from
+storage-constrained servers},pdfauthor={Yitzchak Shmalo}}
+\subjclass[2020]{94A60, 05B30, 05C65, 90C27}
+\keywords{private information retrieval, storage constrained servers, sub-packetization, fractional perfect matching,
+uniform hypergraph, minimum support}
+
+\begin{abstract}
+For private information retrieval from $N$ storage-constrained servers with replication number $M$, Zhu, Yan, Tang
+and Miao showed that the least sub-packetization of a capacity-achieving linear scheme is $(M-1)\eta^*(N,M)$, where
+$\eta^*(N,M)$ is the least number of $M$-element sets of servers that can carry weights giving every server the same
+total weight. We show that their constructions are optimal whenever $\min\{M,N-M\}\le6$, by proving matching lower
+bounds, four of them by an exact computer search. For fixed $M$, $\eta^*(N+M,M)=\eta^*(N,M)+1$ once $N\ge2M^2$. For
+$N=dM\pm1$ we construct designs with $O(d+\log M)$ sets, fewer than the earlier $d+M/2+O(1)$ once $M\ge24$. When
+$\gcd(N,M)=1$ a determinant bound gives
+$\eta^*(N,M)\ge(2-o(1))\log M/\log\log M$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In private information retrieval (PIR) a user wants one of $K$ messages stored on $N$ servers and must not reveal to
+any single server which message it wants. In the storage-constrained version studied by Attia, Kumar and
+Tandon~\cite{AKT}, each server may store only a fraction $\mu$ of the whole library, with no coding across messages.
+Write $M=\mu N$; this is the number of servers on which each piece of data is stored, so $M$ is a replication number,
+and $1\le M\le N$. A scheme divides each message into $F$ packets, and $F$ is called the sub-packetization. Small $F$
+matters in practice, because a message has to be long enough to be cut into $F$ pieces and the bookkeeping grows
+with $F$. Designs of capacity-achieving schemes are given in~\cite{AKT} and~\cite{WCJ}.
+
+Zhu, Yan, Tang and Miao~\cite{ZYTM} reduced the question of the smallest sub-packetization to a combinatorial
+optimization problem. In their Problem~1 (Definition~2 of~\cite{ZYTM}) one chooses a number $\alpha_S\in[0,1]$ for
+each set $S$ of $M$ servers, the fraction of the data stored on exactly the servers in $S$, so that every server
+stores the same fraction:
+\begin{equation}\label{eq:problem1}
+  \sum_{S\ni n,\ |S|=M}\alpha_S=\frac MN\quad\text{for every server } n\in\{1,\dots,N\},\qquad 0\le\alpha_S\le1 .
+\end{equation}
+The goal is to use as few sets as possible: Problem~1 asks for the least number $\eta^*$ of sets $S$ with
+$\alpha_S>0$. Theorem~3 of~\cite{ZYTM} states that for $M\ge2$ the least sub-packetization of a capacity-achieving
+linear storage-constrained PIR scheme is
+\begin{equation}\label{eq:Fstar}
+  F^*=\eta^*\cdot(M-1).
+\end{equation}
+So the sub-packetization question is exactly the question of the value of $\eta^*$, which depends only on $N$ and $M$.
+We write $\eta(N,M)$ for it and call it the \emph{storage support number}.
+
+What was known is the following. Lemma~7 of~\cite{ZYTM} gives the lower bound
+\begin{equation}\label{eq:lemma7}
+  \eta(N,M)\ge\max\Bigl\{\Bigl\lceil\frac NM\Bigr\rceil,\Bigl\lceil\frac N{N-M}\Bigr\rceil\Bigr\}\qquad(2\le M<N).
+\end{equation}
+Their general construction (Theorem~6 of~\cite{ZYTM}) is defined by a recursion of Euclidean type in the pair
+$(N/g,M/g)$, where $g=\gcd(N,M)$, and uses at most $N/g$ sets (Remark~2 of~\cite{ZYTM}). The bound $N/g$ is also attained by the equal-weight scheme of
+Shrivastava and Sarvepalli~\cite{SS} (Theorem~3 there), which divides each file into $N/g$ equal parts and stores
+each part on $M$ servers, the incidences between parts and servers forming a tactical configuration. By Theorem~8 of~\cite{ZYTM}
+it is optimal when $\min\{M,N-M\}$ divides $N$ or $M=N$, and within the factor $\min\{M,N-M\}/g$ of the optimum in
+general. At $N=dM+1$ and $N=dM-1$ it uses $d+M$ and $d+M-1$ sets respectively (Remark~3 of~\cite{ZYTM}). For
+$N=dM\pm1$ with $d\ge2$ and $M\ge3$, Theorem~7 and Corollary~3 of~\cite{ZYTM} give a design with
+\begin{equation}\label{eq:cor3}
+  d+\lceil M/2\rceil+1 \ \text{ sets if } N=dM+1,\qquad d+\lfloor M/2\rfloor+1\ \text{ sets if } N=dM-1 .
+\end{equation}
+The authors note that Problem~1 is hard to solve in general because of the indicator functions in the objective.
+
+\subsection*{Results}
+We prove four things: the exact value of $\eta(N,M)$ when $M$ or $N-M$ is at most $6$; that for each fixed $M$ the
+function $\eta(\cdot,M)$ grows by exactly one per $M$ added points once $N\ge2M^2$; that at $N=dM\pm1$ only
+$O(\log M)$ sets are needed, where order $M$ sets were used before; and that at least order $\log M/\log\log M$ sets
+are needed there. Throughout, $N=qM+r$ with $0\le r\le M-1$, so $q=\lfloor N/M\rfloor$ and $r$ is the remainder.
+
+\begin{theorem}[exact values]\label{thm:exact}
+Let $2\le M\le6$ and $N\ge M$. Then $\eta(N,M)=q+c_r(M)$, where $c_0(M)=0$ and $c_r(M)$ for $r\ge1$ is given by
+\[
+\begin{array}{c|ccccc}
+ & r=1 & r=2 & r=3 & r=4 & r=5\\ \hline
+ M=2 & 2 & & & & \\
+ M=3 & 3 & 3 & & & \\
+ M=4 & 3 & 2 & 4 & & \\
+ M=5 & 4 & 4 & 4 & 4 & \\
+ M=6 & 4 & 3 & 2 & 3 & 5
+\end{array}
+\]
+with three exceptions: $\eta(5,4)=5$, $\eta(6,5)=6$ and $\eta(7,6)=7$. Since $\eta(N,M)=\eta(N,N-M)$
+(Lemma~\ref{lem:basic}), this determines $\eta(N,M)$ for all $N$ and $M$ with $\min\{M,N-M\}\le6$, together with
+$\eta(N,1)=N$ and $\eta(N,N)=1$.
+\end{theorem}
+
+In words: when $M$ divides $N$ the servers can be cut into disjoint groups, and otherwise a fixed number $c_r(M)$ of
+extra sets is needed, which depends only on $M$ and the remainder $r$. For example, $\eta(11,5)=6$: the lower
+bound~\eqref{eq:lemma7} gives $3$, the general construction of~\cite{ZYTM} uses $7$ sets, and the
+construction~\eqref{eq:cor3} uses $6$.
+
+Every upper bound in Theorem~\ref{thm:exact} with $M\le6$ is attained by a construction of Zhu, Yan, Tang and Miao.
+In the columns $r=1$ and $r=M-1$ with $M\ge3$ and $N\ge2M-1$ the values are the numbers of sets
+in~\eqref{eq:cor3}: at $N=dM+1$ we have $q=d$ and $c_1(M)=\lceil M/2\rceil+1$, and at $N=dM-1$ we have $q=d-1$ and
+$c_{M-1}(M)=\lfloor M/2\rfloor+2$. In the other columns, for $M=2$, and whenever $N=M+1$, their general construction
+attains the value. A direct count confirms this for all $N<200$; for $N\ge2M$ both constructions and
+$\eta(\cdot,M)$ gain exactly one set when $N$ increases by $M$, so it holds for every $N$. When $N-M\le6<M$, the
+complement (Lemma~\ref{lem:basic}(iii)) of their design for $(N,N-M)$ attains the value; their own constructions
+applied directly to $(N,M)$ can use more sets, for instance $8$ at $(17,11)$, where $\eta(17,11)=\eta(17,6)=7$. What
+Theorem~\ref{thm:exact} adds is the matching lower bound: when $\min\{M,N-M\}\le6$ the constructions of~\cite{ZYTM},
+applied to $(N,M)$ or, by complementing, to $(N,N-M)$, are optimal.
+
+The lower bounds in four cases, those reducing to $(v,M)=(11,5),(12,5),(13,6),(17,6)$ in
+Section~\ref{sec:exact}, are proved by an exhaustive search in exact integer arithmetic, made small by a determinant
+bound (Lemma~\ref{lem:denominator}); everything else is proved by hand.
+
+\begin{theorem}[eventual periodicity]\label{thm:periodic}
+Let $M\ge2$ and $1\le r\le M-1$. For every $N=qM+r\ge M$,
+\begin{equation}\label{eq:reduction}
+  \eta(N,M)=\min_v\Bigl\{\frac{N-v}M+\eta(v,M)\Bigr\},
+\end{equation}
+the minimum being over the integers $v\equiv r\pmod M$ with $M<v\le\min\{N,\,M(M+r-1)-r\}$.
+In particular, $\eta(N+M,M)=\eta(N,M)+1$ whenever $N\ge M(M+r-1)-r$, and so whenever $N\ge2M^2$. For each fixed $M$
+the whole function $N\mapsto\eta(N,M)$ is therefore determined by its values for $N<2M^2+M$, each of which is a
+finite computation. Moreover
+\begin{equation}\label{eq:crange}
+  q+1+\Bigl\lceil\frac{2r}{M}\Bigr\rceil\ \le\ \eta(N,M)\ \le\ q-1+M+r\qquad(q\ge1,\ 1\le r\le M-1).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[logarithmic designs]\label{thm:log}
+\begin{enumerate}
+\item[(a)] For every odd $N\ge3$, $\eta\bigl(N,\tfrac{N-1}2\bigr)\le 4\log_2N$, and $\eta(2^j-1,2^{j-1}-1)\le2j-1$
+for $j\ge2$.
+\item[(b)] For all $d\ge2$ and $M\ge2$, $\eta(dM\pm1,M)\le d-2+4\log_2(2M+1)$.
+\item[(c)] For all integers $M,c\ge1$,
+\[
+  \eta(2M+c,M)\le 3c+5+(c+3)\max\Bigl\{0,\ 1+\log_2\frac{2M+c}{3c+6}\Bigr\},
+\]
+and the same bound holds for $\eta(2M-c,M)$ when $M>c$ (with $M-c$ in place of $M$ on the right). Adding $d-2$
+disjoint sets gives $\eta(dM\pm c,M)\le d-2+\eta(2M\pm c,M)$.
+\end{enumerate}
+\end{theorem}
+
+The designs in Theorem~\ref{thm:log} are explicit and recursive. Table~\ref{tab:compare} compares part (a) with the
+construction~\eqref{eq:cor3} of~\cite{ZYTM} and with the lower bound of Theorem~\ref{thm:det}.
+
+\begin{theorem}[a lower bound from determinants]\label{thm:det}
+If $1\le M<N$ and $\eta(N,M)=s$, then
+\[
+  (s+1)^{(s+1)/2}\ \ge\ 2^s\,\frac{\max\{M,N-M\}}{\gcd(N,M)} .
+\]
+Consequently, if $\gcd(N,M)=1$ then $\eta(N,M)\ge(2-o(1))\log M/\log\log M$ as $M\to\infty$.
+\end{theorem}
+
+For $N=dM\pm1$ with $d$ fixed we have $\gcd(N,M)=1$, so Theorems~\ref{thm:log} and~\ref{thm:det} together give
+$\eta(dM\pm1,M)$ between $(2-o(1))\log M/\log\log M$ and $O(\log M)$. Through~\eqref{eq:Fstar}, the optimal
+sub-packetization at these parameters is between $(2-o(1))M\log M/\log\log M$ and $O(M\log M)$, while the
+construction~\eqref{eq:cor3} gives about $M^2/2$ and the general construction about $M^2$. For small $M$ the
+construction~\eqref{eq:cor3} is the better one: the recursive designs of Section~\ref{sec:log} use fewer sets than
+\eqref{eq:cor3} for both signs and every $d\ge2$ exactly when $M\ge24$ (by direct count for $M\le2000$, and by
+Theorem~\ref{thm:log}(b) beyond).
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{rr|rrr|rr}
+$N$ & $M$ & lower bound & Theorem~\ref{thm:log}(a) & \eqref{eq:cor3} & $F$, Theorem~\ref{thm:log}(a) & $F$,
+\eqref{eq:cor3}\\ \hline
+31 & 15 & 7 & 9 & 11 & 126 & 154\\
+63 & 31 & 7 & 11 & 19 & 330 & 570\\
+127 & 63 & 8 & 13 & 35 & 806 & 2170\\
+255 & 127 & 9 & 15 & 67 & 1890 & 8442\\
+511 & 255 & 10 & 17 & 131 & 4318 & 33274\\
+1023 & 511 & 10 & 19 & 259 & 9690 & 132090
+\end{tabular}
+\medskip
+\caption{Number of sets and sub-packetization $F=(M-1)\cdot(\text{number of sets})$ at $N=2^j-1$, $M=(N-1)/2$.
+The lower bound is the least $s$ allowed by Theorem~\ref{thm:det}. The general construction of~\cite{ZYTM} uses
+$M+2$ sets at these parameters.}
+\label{tab:compare}
+\end{table}
+
+\subsection*{How the proofs go}
+Rescale the weights so that every server has total weight one. A server that lies in only one set forces that set to
+have weight one and to meet no other set, so it is an isolated group that can be removed. What remains, the core, has
+every server in at least two sets, and counting incidences shows that a core cannot be large in an optimal design.
+This gives Theorem~\ref{thm:periodic}, and for $M\le6$ it leaves a short list of small cores to rule out, which gives
+Theorem~\ref{thm:exact}. The designs of Theorem~\ref{thm:log} are built by doubling: two copies of a design on about
+$N/2$ servers, glued by a few new servers and a few new sets, give a design on $N$ servers, so each doubling costs only
+a bounded number of sets. For the lower bound, the weights of an optimal design solve a square $0/1$ linear system, so
+their common denominator divides a determinant; the total weight $N/M$ forces that denominator to be a multiple of
+$M/\gcd(N,M)$, and a $0/1$ determinant of order $s$ is at most about $s^{s/2}$.
+
+Section~\ref{sec:designs} restates Problem~1 as a question about weighted families of sets. Theorems~\ref{thm:periodic},
+\ref{thm:exact}, \ref{thm:log} and~\ref{thm:det} are proved in Sections~\ref{sec:core}, \ref{sec:exact}
+(with the computer search in Section~\ref{sec:computer}), \ref{sec:log} and~\ref{sec:det}. A table of symbols is at the
+end.
+
+\section{Load-one designs}\label{sec:designs}
+
+It is convenient to rescale the numbers $\alpha_S$ so that every server receives total weight one. We call servers
+\emph{points} from now on, and the $M$-element sets carrying positive weight \emph{blocks}. Write $[N]=\{1,\dots,N\}$.
+
+\begin{definition}\label{def:design}
+Let $1\le M\le N$. An \emph{$(N,M)$-design} is a family $\cS$ of distinct $M$-element subsets of $[N]$ together with
+weights $w_S>0$ for $S\in\cS$ such that every point has \emph{load} one:
+\[
+  \ell(x):=\sum_{S\in\cS,\ S\ni x}w_S=1\qquad\text{for every } x\in[N].
+\]
+The sets in $\cS$ are the \emph{blocks}, and $|\cS|$ is the \emph{support} of the design. The \emph{degree} of a point
+is the number of blocks containing it.
+\end{definition}
+
+In the language of hypergraphs, an $(N,M)$-design is a fractional perfect matching of the complete $M$-uniform
+hypergraph on $N$ vertices, and the support is the number of edges with positive weight.
+
+\begin{lemma}\label{lem:problem1}
+For $2\le M\le N$, $\eta^*$ in Problem~1 of~\cite{ZYTM} equals the least support of an $(N,M)$-design.
+\end{lemma}
+
+\begin{proof}
+Given $\alpha$ satisfying~\eqref{eq:problem1}, put $w_S=(N/M)\alpha_S$ on the sets with $\alpha_S>0$; every load is
+$(N/M)\cdot(M/N)=1$. Conversely, given a design put $\alpha_S=(M/N)w_S$ on its blocks and $\alpha_S=0$ elsewhere. The
+equalities in~\eqref{eq:problem1} hold, and $\alpha_S\le1$ because $w_S\le\ell(x)=1$ for any $x\in S$. The two maps
+preserve the set of $S$ with positive value, so they preserve the support.
+\end{proof}
+
+So from now on $\eta(N,M)$ denotes the least support of an $(N,M)$-design, for all $1\le M\le N$. A design of support
+$\eta(N,M)$ is called \emph{optimal}.
+
+\begin{example}\label{ex:small}
+(1) If $M$ divides $N$, cut $[N]$ into $N/M$ disjoint blocks of weight one. (2) The $N$ cyclic intervals
+$\{i,i+1,\dots,i+M-1\}$ (indices mod $N$) with weight $1/M$ each form an $(N,M)$-design of support $N$, since every
+point lies in exactly $M$ of them; we call it the \emph{cyclic design}. (3) For $(N,M)=(5,2)$: the edge $\{1,2\}$ with
+weight $1$ and the three edges of the triangle on $\{3,4,5\}$ with weight $1/2$. Its support is $4$.
+\end{example}
+
+The next facts are used throughout.
+
+\begin{lemma}\label{lem:basic}
+Let $1\le M\le N$ and let $(\cS,w)$ be an $(N,M)$-design.
+\begin{enumerate}
+\item[(i)] Every weight satisfies $w_S\le1$, and the total weight is $\sum_Sw_S=N/M$.
+\item[(ii)] $\eta(N,M)\ge\lceil N/M\rceil$, with equality when $M\mid N$; also $\eta(N,1)=N$ and $\eta(N,N)=1$.
+\item[(iii)] (Complementation.) If $M<N$, the complements $[N]\setminus S$, $S\in\cS$, with weights
+$\frac M{N-M}w_S$ form an $(N,N-M)$-design. Hence $\eta(N,M)=\eta(N,N-M)$.
+\item[(iv)] (Adding a block.) $\eta(N+M,M)\le\eta(N,M)+1$, and more generally
+$\eta(N+tM,M)\le\eta(N,M)+t$ for $t\ge0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) A block $S$ contains some point $x$, and $w_S\le\ell(x)=1$. Counting pairs (point, block containing it) with
+weights, $\sum_x\ell(x)=\sum_S|S|w_S$, that is $N=M\sum_Sw_S$.
+
+(ii) By (i) the total weight $N/M$ is a sum of $|\cS|$ numbers each at most one, so $|\cS|\ge N/M$. Example~\ref{ex:small}(1)
+gives equality when $M\mid N$. For $M=1$ every block is a singleton, so all $N$ singletons are needed; for $M=N$
+there is only one block.
+
+(iii) The complement of $S$ has $N-M$ elements. A point $x$ lies in $[N]\setminus S$ exactly when $x\notin S$, so its
+new load is
+\[
+  \frac M{N-M}\Bigl(\sum_Sw_S-\ell(x)\Bigr)=\frac M{N-M}\Bigl(\frac NM-1\Bigr)=1 .
+\]
+Distinct blocks have distinct complements, so the support is unchanged; applying the map twice returns the original
+family, which gives equality.
+
+(iv) Add $M$ new points forming one new block of weight one.
+\end{proof}
+
+\begin{lemma}[independent columns]\label{lem:independent}
+Let $(\cS,w)$ be an optimal $(N,M)$-design and let $A$ be its $N\times|\cS|$ incidence matrix, with $A_{x,S}=1$ if
+$x\in S$ and $0$ otherwise. Then the columns of $A$ are linearly independent. In particular $\eta(N,M)\le N$, and the
+weights of an optimal design are the unique solution of $Aw=\one$ on its blocks.
+\end{lemma}
+
+\begin{proof}
+The load condition says $Aw=\one$, the all-ones vector. Suppose $A\lambda=0$ for some nonzero $\lambda$. Replacing
+$\lambda$ by $-\lambda$ if needed, some $\lambda_S$ is negative. Let $t=\min\{w_S/|\lambda_S|:\lambda_S<0\}>0$. Then
+$w+t\lambda$ has nonnegative entries, at least one of which is zero, and $A(w+t\lambda)=\one$. Dropping the blocks of
+weight zero gives a design of smaller support, which contradicts optimality. Independent columns in $\mathbb R^N$
+number at most $N$, and a linear system with independent columns has at most one solution.
+\end{proof}
+
+\begin{lemma}[peeling]\label{lem:peel}
+Let $(\cS,w)$ be an $(N,M)$-design. If a point $x$ has degree one, lying only in the block $S$, then $w_S=1$ and no
+other block meets $S$.
+\end{lemma}
+
+\begin{proof}
+The load of $x$ is $w_S$, so $w_S=1$. Any other point $y\in S$ has load $1=w_S+\sum_{T\ni y,\,T\ne S}w_T$, so no
+other block contains $y$.
+\end{proof}
+
+Call a block of weight one that meets no other block \emph{isolated}. Removing all isolated blocks, together with
+their points, leaves a design on the remaining points (renumbered) in which, by Lemma~\ref{lem:peel}, every point has
+degree at least two. We call it the \emph{core} of the design. Its number of points $v$ satisfies $v\equiv N\pmod M$,
+since $N-v$ points were removed in blocks of $M$. Possibly $v=0$, which happens only when $M\mid N$.
+
+\begin{lemma}[counting incidences]\label{lem:count}
+If an $(v,M)$-design with $v\ge1$ has $e$ blocks and every point has degree at least two, then $Me\ge2v$.
+\end{lemma}
+
+\begin{proof}
+Count pairs (point, block containing it): each block gives $M$ pairs, each point at least two.
+\end{proof}
+
+\section{Reduction to a bounded core}\label{sec:core}
+
+In this section we show that an optimal design consists of isolated blocks and a core with fewer than $2M^2$ points.
+The upper bound $q-1+M+r$ from the cyclic design limits how many blocks the core may use, and Lemma~\ref{lem:count}
+turns that limit into a limit on its number of points.
+
+\begin{proof}[Proof of Theorem~\ref{thm:periodic}]
+Let $N=qM+r$ with $q\ge1$ and $1\le r\le M-1$.
+
+\emph{Upper bound in~\eqref{eq:crange}.} Take the cyclic design of Example~\ref{ex:small}(2) on $M+r$ points, which
+has $M+r$ blocks, and add $q-1$ disjoint blocks of weight one on the other $(q-1)M$ points.
+
+\emph{Every candidate in~\eqref{eq:reduction} is attained.} If $v\equiv r\pmod M$ and $M<v\le N$, an optimal
+$(v,M)$-design plus $(N-v)/M$ disjoint blocks of weight one is an $(N,M)$-design with support
+$(N-v)/M+\eta(v,M)$. So $\eta(N,M)$ is at most the right side of~\eqref{eq:reduction}.
+
+\emph{The optimum is among the candidates.} Take an optimal $(N,M)$-design and its core, with $v$ points and $e$
+blocks. Since $r\ne0$, the core is not empty, and since its blocks have $M$ elements and $v\equiv r\not\equiv0$, we
+have $v>M$; write $v=bM+r$ with $1\le b\le q$. The design consists of $(N-v)/M=q-b$ isolated blocks and the core, so
+\begin{equation}\label{eq:total}
+  \eta(N,M)=q-b+e\ \ge\ \frac{N-v}M+\eta(v,M),
+\end{equation}
+because the core is itself a $(v,M)$-design. This gives equality in~\eqref{eq:reduction}, provided $v$ lies in the
+stated range. By Lemma~\ref{lem:count}, $e\ge2v/M=2b+2r/M$. Combining with the upper bound $q-b+e\le q-1+M+r$ gives
+$2b+2r/M\le b-1+M+r$, that is $b\le M+r-1-2r/M$, and so
+\[
+  v=bM+r\le M(M+r-1)-2r+r=M(M+r-1)-r .
+\]
+This proves~\eqref{eq:reduction}. The same two facts give the lower bound in~\eqref{eq:crange}: by
+Lemma~\ref{lem:count},
+\[
+  \eta(N,M)=q-b+e\ \ge\ q-b+2b+\frac{2r}M=q+b+\frac{2r}M\ \ge\ q+1+\frac{2r}M,
+\]
+and $\eta(N,M)$ is an integer.
+
+\emph{Periodicity.} If $N\ge M(M+r-1)-r$, the set of admissible $v$ in~\eqref{eq:reduction} is
+$\{v\equiv r\pmod M:\ M<v\le M(M+r-1)-r\}$, which does not depend on $N$. Since $(N+M-v)/M=(N-v)/M+1$ for each such $v$,
+the minimum increases by exactly one when $N$ is replaced by $N+M$. As $r\le M-1$, we have $M(M+r-1)-r<2M^2$.
+
+\emph{Finiteness.} Each $\eta(v,M)$ is the minimum of a finite problem: by Lemma~\ref{lem:independent} it is enough to
+look at families of at most $v$ distinct $M$-subsets of $[v]$, and for each family to solve the linear system $Aw=\one$
+in rational arithmetic and test whether some solution is positive. For $r=0$ the value is $q$ by
+Lemma~\ref{lem:basic}(ii). Hence the values for $N<2M^2+M$, one full period beyond the threshold, determine
+$\eta(\cdot,M)$.
+\end{proof}
+
+\begin{remark}
+Writing $c_r(M)=\min_v\{\eta(v,M)-(v-r)/M\}$ over the range in~\eqref{eq:reduction} with $N$ large, the theorem says
+$\eta(qM+r,M)=q+c_r(M)$ for all large $q$, and~\eqref{eq:crange} gives $1+\lceil 2r/M\rceil\le c_r(M)\le M+r-1$.
+Theorem~\ref{thm:exact} computes $c_r(M)$ for $M\le6$ and shows that the formula already holds from $q=1$ in all but
+three cases.
+\end{remark}
+
+\section{Exact values for small replication numbers}\label{sec:exact}
+
+The upper bounds in Theorem~\ref{thm:exact} are also given by the constructions of~\cite{ZYTM} (see the discussion
+after the theorem); we give explicit designs below so that the section is self-contained. The lower bounds all come
+from one lemma, which turns a hypothetical improvement into a design on a small number of points.
+
+\begin{lemma}[improvement lemma]\label{lem:improve}
+Let $N=qM+r$ with $1\le r\le M-1$ and let $c\ge0$ be an integer. If $\eta(N,M)\le q+c$, then there is an integer $b$
+with
+\[
+  1\le b\le q,\qquad Mb+2r\le Mc,
+\]
+and a $(v,M)$-design with $v=bM+r$ points and at most $b+c$ blocks.
+\end{lemma}
+
+\begin{proof}
+Take an optimal design, with core of $v=bM+r$ points and $e$ blocks, $1\le b\le q$, as in the proof of
+Theorem~\ref{thm:periodic}. By~\eqref{eq:total}, $q-b+e\le q+c$, so the core has $e\le b+c$ blocks. By
+Lemma~\ref{lem:count}, $2(bM+r)\le Me\le M(b+c)$, which is $Mb+2r\le Mc$.
+\end{proof}
+
+So to prove $\eta(N,M)\ge q+c+1$ it suffices to list the finitely many $v=bM+r$ with $b\ge1$ and $Mb+2r\le Mc$, and to
+show for each of them that $\eta(v,M)>b+c$. We call $b+c$ the \emph{allowance} at $v$. Note that the list does not
+depend on $q$, so one check covers all $N$ in the residue class at once.
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+The case $r=0$ is Lemma~\ref{lem:basic}(ii). Let $r\ge1$. For each $M$ and $r$ we give a design with $q+c_r(M)$ blocks
+for the least $N\equiv r\pmod M$ to which the formula applies; adding disjoint blocks (Lemma~\ref{lem:basic}(iv)) then
+gives the upper bound for all larger $N$ in the class. For the lower bound we apply Lemma~\ref{lem:improve} with
+$c=c_r(M)-1$. Values $\eta(v,M)$ that we use for smaller $M$ have already been established, and
+complementation (Lemma~\ref{lem:basic}(iii)) converts them.
+
+\smallskip
+\emph{$M=2$, $r=1$.} Upper bound: Example~\ref{ex:small}(3) for $N=5$ has $4=q+2$ blocks, and for $N=3$ the triangle
+with weights $1/2$ has $3=q+2$ blocks. Lower bound: with $c=1$ the condition $2b+2\le2$ has no solution with $b\ge1$.
+
+\smallskip
+\emph{$M=3$.} Upper bounds at $q=1$: for $N=4$, the four triples of a $4$-set with weight $1/3$ each; for $N=5$, the
+complements of the design of Example~\ref{ex:small}(3), which has $4$ blocks. Both give $q+3$. Lower bounds, $c=2$:
+for $r=1$, the condition $3b+2\le6$ leaves $b=1$, $v=4$, allowance $3$, but $\eta(4,3)=\eta(4,1)=4$. For $r=2$, the
+condition $3b+4\le6$ has no solution.
+
+\smallskip
+\emph{$M=4$.} Upper bounds: for $r=2$ and $N=6$, complement three disjoint pairs, giving $3=q+2$ blocks. For $r=3$
+and $N=7$, $\eta(7,4)=\eta(7,3)=2+3=5=q+4$. For $r=1$ and $N=9$, take five blocks $A,B,C,D,E$ with weights
+$\tfrac34,\tfrac24,\tfrac24,\tfrac14,\tfrac14$ and nine points, of which two lie in exactly $A,D$; two in exactly
+$A,E$; three in exactly $B,C$; one in exactly $B,D,E$; and one in exactly $C,D,E$. Each point has load
+$\tfrac34+\tfrac14=\tfrac24+\tfrac24=\tfrac24+\tfrac14+\tfrac14=1$, and each block has $4$ points
+($A$: $2+2$; $B$: $3+1$; $C$: $3+1$; $D$: $2+1+1$; $E$: $2+1+1$). So $\eta(9,4)\le5=q+3$. Lower bounds: for $r=1$,
+$c=2$, the condition $4b+2\le8$ leaves $v=5$ with allowance $3$, and $\eta(5,4)=\eta(5,1)=5$. For $r=2$, $c=1$, the
+condition $4b+4\le4$ has no solution. For $r=3$, $c=3$, the condition $4b+6\le12$ leaves $v=7$ with allowance $4$,
+and $\eta(7,4)=5$. The exception $\eta(5,4)=\eta(5,1)=5$ is the case $q=1$, $r=1$, where the formula would give $4$.
+
+\smallskip
+\emph{$M=5$.} Upper bounds at $q=1$, by complementation and the case $M\le4$: $\eta(7,5)=\eta(7,2)=5$,
+$\eta(8,5)=\eta(8,3)=5$, $\eta(9,5)=\eta(9,4)=5$, all equal to $q+4$. For $r=1$ the least case is $N=11$: take six
+blocks $A,\dots,F$ with weights $\tfrac15,\tfrac15,\tfrac15,\tfrac25,\tfrac25,\tfrac45$ and eleven points, lying in
+exactly
+\[
+  CF\ (3\text{ points}),\ BF\ (2),\ BDE\ (1),\ ADE\ (3),\ ABCE\ (1),\ ABCD\ (1).
+\]
+The loads are $\tfrac15+\tfrac45$, $\tfrac15+\tfrac45$, $\tfrac15+\tfrac25+\tfrac25$, $\tfrac15+\tfrac25+\tfrac25$,
+$\tfrac15+\tfrac15+\tfrac15+\tfrac25$ and the same, all equal to $1$; the blocks have sizes $A$: $3+1+1$; $B$:
+$2+1+1+1$; $C$: $3+1+1$; $D$: $1+3+1$; $E$: $1+3+1$; $F$: $3+2$, all equal to $5$. So $\eta(11,5)\le6=q+4$. Lower
+bounds, $c=3$, condition $5b+2r\le15$:
+\begin{itemize}
+\item $r=1$: $v=6$ (allowance $4$) and $v=11$ (allowance $5$). Here $\eta(6,5)=\eta(6,1)=6$; the case $(11,5)$ is
+computer case~(C1) below.
+\item $r=2$: $v=7$ (allowance $4$), where $\eta(7,5)=5$; and $v=12$ (allowance $5$), computer case~(C2).
+\item $r=3$: $v=8$ (allowance $4$), where $\eta(8,5)=5$.
+\item $r=4$: $v=9$ (allowance $4$), where $\eta(9,5)=5$.
+\end{itemize}
+The exception is $\eta(6,5)=6$.
+
+\smallskip
+\emph{$M=6$.} Upper bounds at $q=1$: $\eta(8,6)=\eta(8,2)=4=q+3$, $\eta(9,6)=\eta(9,3)=3=q+2$,
+$\eta(10,6)=\eta(10,4)=4=q+3$ and $\eta(11,6)=\eta(11,5)=6=q+5$. For $r=1$ the least case is $N=13$: take six blocks
+with weights $\tfrac16,\tfrac16,\tfrac16,\tfrac36,\tfrac36,\tfrac46$ and thirteen points lying in exactly
+\[
+  DE\ (5\text{ points}),\ BCF\ (2),\ ACF\ (2),\ ABF\ (2),\ ABCE\ (1),\ ABCD\ (1).
+\]
+Every load is $1$ ($\tfrac36+\tfrac36$, $\tfrac16+\tfrac16+\tfrac46$, $\tfrac16+\tfrac16+\tfrac16+\tfrac36$), and the
+block sizes are $A$: $2+2+1+1$; $B$: $2+2+1+1$; $C$: $2+2+1+1$; $D$: $5+1$; $E$: $5+1$; $F$: $2+2+2$, all equal to
+$6$. So $\eta(13,6)\le6=q+4$. Lower bounds:
+\begin{itemize}
+\item $r=1$, $c=3$: $6b+2\le18$ leaves $v=7$ (allowance $4$), where $\eta(7,6)=7$, and $v=13$ (allowance $5$),
+computer case~(C3).
+\item $r=2$, $c=2$: $6b+4\le12$ leaves $v=8$ (allowance $3$), where $\eta(8,6)=4$.
+\item $r=3$, $c=1$, and $r=4$, $c=2$: the conditions $6b+6\le6$ and $6b+8\le12$ have no solution.
+\item $r=5$, $c=4$: $6b+10\le24$ leaves $v=11$ (allowance $5$), where $\eta(11,6)=6$, and $v=17$ (allowance $6$),
+computer case~(C4).
+\end{itemize}
+The exception is $\eta(7,6)=\eta(7,1)=7$.
+
+\smallskip
+The computer cases, proved in Section~\ref{sec:computer}, are:
+\[
+  \text{(C1) } \eta(11,5)>5,\quad \text{(C2) } \eta(12,5)>5,\quad \text{(C3) } \eta(13,6)>5,\quad
+  \text{(C4) } \eta(17,6)>6 .
+\]
+Given these, every lower bound above holds, and with the constructions this proves the theorem. The final sentence
+of the theorem follows from Lemma~\ref{lem:basic}(ii),(iii).
+\end{proof}
+
+\section{The computer search}\label{sec:computer}
+
+The search is made small by the following bound on the denominators of an optimal design.
+
+\begin{lemma}[Hadamard bound for $0/1$ matrices]\label{lem:hadamard}
+Every $s\times s$ matrix $U$ with entries in $\{0,1\}$ satisfies $|\det U|\le(s+1)^{(s+1)/2}/2^s$.
+\end{lemma}
+
+\begin{proof}
+Form the $(s+1)\times(s+1)$ matrix $H$ whose first row and first column consist of ones and whose remaining entries
+are $H_{i+1,j+1}=1-2U_{ij}$. All entries of $H$ are $\pm1$, so each row has Euclidean length $\sqrt{s+1}$, and
+Hadamard's inequality gives $|\det H|\le(s+1)^{(s+1)/2}$. Subtracting the first row from every other row does not
+change the determinant and turns row $i+1$ into $(0,-2U_{i1},\dots,-2U_{is})$. Expanding along the first column,
+$\det H=\det(-2U)=(-2)^s\det U$.
+\end{proof}
+
+\begin{lemma}[denominators]\label{lem:denominator}
+Let $(\cS,w)$ be an optimal $(v,M)$-design with $s$ blocks. There is an integer $D$ with
+\[
+  1\le D\le (s+1)^{(s+1)/2}/2^s\qquad\text{and}\qquad \frac M{\gcd(M,v)}\ \Big|\ D,
+\]
+and positive integers $z_S\le D$ with $w_S=z_S/D$ and $\sum_Sz_S=vD/M$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:independent} the incidence matrix $A$ has rank $s$, so some $s$ of its rows form an invertible
+$s\times s$ matrix $U$, and $Uw=\one$. Let $D=|\det U|\ge1$. By Cramer's rule each $w_S$ is an integer divided by
+$\det U$, so $z_S=Dw_S$ is a positive integer, and $z_S\le D$ because $w_S\le1$. By Lemma~\ref{lem:basic}(i),
+$\sum_Sz_S=D\cdot v/M$, so $M$ divides $vD$; dividing by $g=\gcd(M,v)$, the number $M/g$ divides $(v/g)D$ and is prime
+to $v/g$, so it divides $D$. The upper bound on $D$ is Lemma~\ref{lem:hadamard}.
+\end{proof}
+
+For the cases (C1)--(C4) the bound is very restrictive. For $s=1,\dots,6$ the integer part of
+$(s+1)^{(s+1)/2}/2^s$ is $1,1,2,3,6,14$. In (C1) and (C2), $M/\gcd(M,v)=5$, so a design with $s\le5$ blocks would need
+$D=5$ and $s=5$: all weights are multiples of $1/5$. In (C3), $M/\gcd(M,v)=6$ forces $D=6$, $s=5$. In (C4), $D$ is
+$6$ (with $s=5$ or $6$) or $12$ (with $s=6$).
+
+\subsection*{The search}
+Fix $(v,M)$ and the allowance $a$. For each $s\le a$, each admissible $D$ and each nondecreasing sequence
+$z_1\le\dots\le z_s$ of integers in $[1,D]$ with $M\sum_iz_i=vD$ (the order of the blocks does not matter), we decide
+whether some $(v,M)$-design has blocks with weights $z_i/D$. A point of such a design lies in a set of blocks with
+indicator vector $u\in\{0,1\}^s$, and its load is one exactly when $u\cdot z=D$. Call such $u$ \emph{admissible}. A
+design is then described by the number $n_u\ge0$ of points of each admissible type $u$, subject to
+\begin{equation}\label{eq:types}
+  \sum_un_u=v,\qquad \sum_un_uu_i=M\quad(i=1,\dots,s).
+\end{equation}
+Conversely any nonnegative integer solution of~\eqref{eq:types} gives such a design, except that two blocks might
+coincide; since we only want to show non-existence, allowing coincident blocks is harmless. The program goes through
+the admissible types in a fixed order and tries every value of $n_u$ from $0$ up to the number of points still
+unassigned and the remaining capacity of each block containing type $u$, which decides~\eqref{eq:types} exactly. All
+arithmetic is in integers.
+
+The number of weight sequences that pass the denominator and total-weight tests is $8$ for (C1), $9$ for (C2), $14$
+for (C3) and $476$ for (C4). For none of them does~\eqref{eq:types} have a solution. This proves (C1)--(C4).
+
+\subsection*{A second, independent check}
+For each of the $507$ weight sequences a second program finds an integer vector $y\in\Z^s$ with $y\cdot u\ge0$ for every
+admissible type $u$ and $\sum_iy_i<0$. Such a $y$ rules out even nonnegative \emph{real} solutions
+of~\eqref{eq:types}: multiplying the second set of equations by $y$ and summing gives
+$M\sum_iy_i=\sum_un_u(y\cdot u)\ge0$, a contradiction. The vectors $y$ are proposed by a linear-programming solver,
+and the program then checks every inequality exactly in integers, so the solver's correctness is not used. The
+largest entry of any $y$ has absolute value $3$.
+
+\subsection*{A check of the small cases}
+Independently of the argument above, a third program checks all of Theorem~\ref{thm:exact} with $M\le4$ and $N\le16$
+by brute force through supports of at most four blocks: for each $s\le4$ it lists every invertible choice of $s$
+distinct nonzero types, solves $Uw=\one$ in rational arithmetic, keeps the positive solutions, and tests
+realizability as above. For the $42$ pairs $(N,M)$ involved it confirms each value $\eta(N,M)\le4$ and confirms that
+no design with at most four blocks exists when the value is larger.
+
+The programs are described in the data statement at the end. Run times are a few seconds for the main search and
+under a minute in all.
+
+\section{Logarithmic designs}\label{sec:log}
+
+In this section it is convenient to multiply all weights of an $(N,M)$-design by $M$, so that every point has load
+$M$ and the total weight is $N$; we call this the \emph{integer form} when all weights are integers. All designs below
+are in integer form.
+
+\subsection{Offset one}
+Let $N=2a+1\ge3$ be odd. We construct an $(N,a)$-design $\mathcal T_N$ recursively, and write $T(N)$ for its number
+of blocks.
+
+\emph{Base cases.} $\mathcal T_3$: the three singletons of $[3]$, each with weight $1$ ($T(3)=3$). $\mathcal T_5$: the
+pair $\{1,2\}$ with weight $2$ and the three pairs inside $\{3,4,5\}$ with weight $1$ ($T(5)=4$); this is
+Example~\ref{ex:small}(3) in integer form.
+
+\emph{Step for $N\equiv3\pmod4$.} Let $N_0=(N-1)/2$, which is odd; write $N_0=2a_0+1$, so $N=2N_0+1$ and the new
+block size is $a=N_0$. Take two disjoint copies $X'$ and $X''$ of the point set of $\mathcal T_{N_0}$ and one more point
+$p$. Replace each block $S$ of $\mathcal T_{N_0}$ by $S'\cup S''\cup\{p\}$, where $S'$, $S''$ are its copies,
+keeping its weight; this set has $2a_0+1=N_0$ points. Add the two blocks $X'$ and $X''$, each with weight $a_0+1$.
+
+\emph{Check.} A point of $X'$ receives $a_0$ from the lifted blocks (its old load) and $a_0+1$ from $X'$, in total
+$2a_0+1=N_0$; the same holds in $X''$. The point $p$ lies in every lifted block, so it receives the total old weight,
+which is $N_0$. The total weight is $N_0+2(a_0+1)=2N_0+1=N$. The lifted blocks contain $p$ and $X',X''$ do not, so all
+blocks are distinct. Thus $T(N)=T(N_0)+2$.
+
+\emph{Step for $N\equiv1\pmod4$, $N\ge9$.} Let $N_0=(N-3)/2$, which is odd; write $N_0=2a_0+1$, so $N=2N_0+3$ and the
+new block size is $a=N_0+1$. Take copies $X'$, $X''$ as before and three more points $p_1,p_2,p_3$. Replace each old block $S$
+by $S'\cup S''\cup\{p_1,p_2\}$, of size $2a_0+2=N_0+1$, keeping its weight. Add $X'\cup\{p_1\}$ and $X''\cup\{p_2\}$ with weight
+$1$, and $X'\cup\{p_3\}$ and $X''\cup\{p_3\}$ with weight $a_0+1$.
+
+\emph{Check.} A point of $X'$ receives $a_0+1+(a_0+1)=N_0+1$; likewise in $X''$. The points $p_1$ and $p_2$ receive $N_0$
+from the lifted blocks and $1$ more. The point $p_3$ receives $2(a_0+1)=N_0+1$. The total weight is
+$N_0+2+2(a_0+1)=2N_0+3=N$. Thus $T(N)=T(N_0)+4$.
+
+For example $\mathcal T_7$ comes from $\mathcal T_3$ and has $5$ blocks, and $\mathcal T_{2^j-1}$ uses only the first
+step, starting from $\mathcal T_3$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:log}(a) and (b)]
+(a) We show $T(N)\le4\log_2N$ by induction. It holds for $N=3,5$ ($3\le6.3$ and $4\le9.2$). In both steps $N_0<N/2$
+and $T(N)\le T(N_0)+4\le4\log_2N_0+4<4\log_2(N/2)+4=4\log_2N$. For $N=2^j-1$ we have
+$N_0=2^{j-1}-1$ and $T(N)=T(N_0)+2$, so $T(2^j-1)=3+2(j-2)=2j-1$.
+
+(b) If $N=dM+1$, place $\mathcal T_{2M+1}$, an $(2M+1,M)$-design, on $2M+1$ of the points and add $d-2$ disjoint
+blocks on the remaining $(d-2)M$ points. If $N=dM-1$ (so $M\ge2$ and $2M-1\ge3$), the complement of
+$\mathcal T_{2M-1}$, which is a $(2M-1,M-1)$-design, is a $(2M-1,M)$-design with the same number of blocks
+(Lemma~\ref{lem:basic}(iii)); add $d-2$ disjoint blocks. In both cases the support is at most
+$d-2+4\log_2(2M+1)$.
+\end{proof}
+
+\subsection{General offset}
+Let $c\ge1$. We construct, for every $M\ge1$, a design $\mathcal G_{M}$ on $N=2M+c$ points with blocks of size $M$.
+
+\emph{Base.} If $N<3c+6$, take the cyclic design (Example~\ref{ex:small}(2)), which has $N\le3c+5$ blocks.
+
+\emph{Step.} Let $N\ge3c+6$. One of the integers $M$ and $M-1$ has the same parity as $c$; choose $\beta\in\{c,c+2\}$
+so that $N_0=(N-\beta)/2$ is that integer. Then $N_0\ge(3c+6-c-2)/2=c+2$, and $K_0=(N_0-c)/2$ is a positive integer
+with $N_0=2K_0+c$; so $\mathcal G_{K_0}$, a design on $N_0$ points with blocks of size $K_0$, is available. Take two
+copies $X'$, $X''$ of its points and $\beta$ new points.
+
+\emph{Case $\beta=c$.} Here $N_0=M$. Replace each old block $S$ by $S'\cup S''$ together with all $c$ new points, of
+size $2K_0+c=M$, keeping its weight. Add the blocks $X'$ and $X''$, each of size $M$ and weight $M-K_0$. A copied point
+receives $K_0+(M-K_0)=M$; a new point receives the total old weight $N_0=M$. Two blocks are added.
+
+\emph{Case $\beta=c+2$.} Here $N_0=M-1$. Call one of the new points $p_0$ and the other $c+1$ points $p_1,\dots,p_{c+1}$.
+Replace each old block $S$ by $S'\cup S''\cup\{p_1,\dots,p_{c+1}\}$, of size $2K_0+c+1=N_0+1=M$, keeping its weight.
+A copied point now has load $K_0$ and needs $\gamma:=M-K_0=(N_0+c+2)/2$ more. For $i$ odd add $X'\cup\{p_i\}$ with
+weight $1$, and for $i$ even add $X''\cup\{p_i\}$ with weight $1$. Let $h'=\lceil(c+1)/2\rceil$ and
+$h''=\lfloor(c+1)/2\rfloor$ be the numbers of blocks added on each side, and add $X'\cup\{p_0\}$ with weight $\gamma-h'$
+and $X''\cup\{p_0\}$ with weight $\gamma-h''$, omitting a block whose weight is zero. All added blocks have size
+$N_0+1=M$. A copied point in $X'$ receives $K_0+h'+(\gamma-h')=M$, and likewise in $X''$. Each $p_i$ receives $N_0$
+from the lifted blocks and $1$ more. The point $p_0$ receives $2\gamma-(c+1)=N_0+1=M$. The weights are nonnegative
+because $\gamma\ge c+2>h'$. At most $c+3$ blocks are added.
+
+\begin{proof}[Proof of Theorem~\ref{thm:log}(c)]
+Each step replaces $N$ by $N_0\le N/2$ and adds at most $c+3$ blocks, and steps are taken only while the current
+number of points is at least $3c+6$. Starting from $N$, the number of steps is therefore at most the number of
+$i\ge0$ with $N/2^i\ge3c+6$, which is $0$ if $N<3c+6$ and $1+\lfloor\log_2(N/(3c+6))\rfloor$ otherwise. The base has
+at most $3c+5$ blocks. This gives the bound for $\eta(2M+c,M)$. For $N=2M-c$ with $M>c$, we have $N=2(M-c)+c$, and the
+complement of $\mathcal G_{M-c}$ is a design with blocks of size $M$ and the same number of blocks. Finally, $d-2$
+disjoint blocks extend a design on $2M\pm c$ points to $dM\pm c$ points.
+\end{proof}
+
+\begin{remark}
+For $c=1$ the general construction uses the base $N<9$, while $\mathcal T_N$ starts the recursion at $N=7$; both are
+valid. The two-sided placement of the blocks $X'\cup\{p_i\}$, $X''\cup\{p_i\}$ in the case $\beta=c+2$ is the version
+checked by the program; placing all of them on the side of $X'$ also works, with $X'\cup\{p_0\}$ of weight $\gamma-c-1$.
+\end{remark}
+
+The program checks these designs block by block and point by point for all $2\le M\le69$, $1\le c\le\min\{M-1,10\}$,
+$d\in\{2,3,5\}$ and both signs of the offset ($3810$ designs), and computes Table~\ref{tab:compare}.
+
+\section{A lower bound from determinants}\label{sec:det}
+
+\begin{proof}[Proof of Theorem~\ref{thm:det}]
+Let $s=\eta(N,M)$ and take an optimal $(N,M)$-design. Lemma~\ref{lem:denominator} gives an integer $D$ with
+$M/\gcd(M,N)\le D\le(s+1)^{(s+1)/2}/2^s$. The complementary design (Lemma~\ref{lem:basic}(iii)) is an optimal
+$(N,N-M)$-design with $s$ blocks, so the same lemma gives $(N-M)/\gcd(N-M,N)\le(s+1)^{(s+1)/2}/2^s$, and
+$\gcd(N-M,N)=\gcd(N,M)$. This is the inequality.
+
+Now let $\gcd(N,M)=1$, so $(s+1)^{(s+1)/2}\ge M$, that is $\frac{s+1}2\log(s+1)\ge\log M$. In particular
+$s\to\infty$ as $M\to\infty$. Fix $\varepsilon\in(0,1)$ and suppose $s+1\le(2-\varepsilon)\log M/\log\log M$ for some
+large $M$. Then $\log(s+1)\le\log\log M$, and
+\[
+  \frac{s+1}2\log(s+1)\le\Bigl(1-\frac\varepsilon2\Bigr)\frac{\log M}{\log\log M}\cdot\log\log M<\log M,
+\]
+a contradiction. Hence $s\ge(2-\varepsilon)\log M/\log\log M-1$ for all large $M$.
+\end{proof}
+
+The lower bounds in Table~\ref{tab:compare} are the least $s$ allowed by the inequality with
+$\max\{M,N-M\}/\gcd(N,M)=M+1$.
+
+\section{Open questions}\label{sec:open}
+
+\begin{enumerate}
+\item Compute $c_r(7)$, and more generally $c_r(M)$, the constant in $\eta(qM+r,M)=q+c_r(M)$ for large $q$. By
+Theorem~\ref{thm:periodic} each value is a finite computation, but the search space grows quickly with $M$.
+\item At $N=2M+1$ the true order of $\eta(N,M)$ lies between $\log M/\log\log M$ and $\log M$. Which is it? The
+largest determinant of a $0/1$ matrix of order $s$ grows like $s^{s/2}$, which is exactly what the proof of
+Theorem~\ref{thm:det} uses, so a better lower bound would need information about optimal designs beyond the size of
+their denominators.
+\item Is $T(N)$ optimal for $N=2^j-1$? For $N=7$ it is ($T(7)=5=\eta(7,3)$ by Theorem~\ref{thm:exact}).
+\end{enumerate}
+
+\section*{Data and code availability}
+The five checking programs, their saved output and the \LaTeX{} source are at
+\url{https://github.com/yspennstate/storage-constrained-pir-support}. The programs are written in Python.
+\texttt{check\_small\_cores.py} performs the search of Section~\ref{sec:computer} and checks the two constructions with
+six blocks; it uses only the standard library. \texttt{check\_core\_separation.py} produces and exactly checks the
+separating vectors; it uses \texttt{scipy} to propose them. \texttt{check\_storage.py} checks the designs of
+Section~\ref{sec:log}, computes their numbers of blocks for Table~\ref{tab:compare}, and runs the brute-force check of
+the small cases; it needs Python~3.10 or later. \texttt{compare\_designs.py} counts the blocks of the recursive designs
+at $N=2M\pm1$ for $3\le M\le2000$ and compares them with~\eqref{eq:cor3}. \texttt{compare\_zytm.py} counts the sets
+used by the two constructions of~\cite{ZYTM} for $M\le6$, $N<200$ and compares them with Theorem~\ref{thm:exact}. The lower-bound column of
+Table~\ref{tab:compare} is the least $s$ with $(s+1)^{(s+1)/2}\ge2^s(M+1)$, a one-line computation. In the programs
+$n$ is the number of points and $k$ the block size.
+
+\section*{Acknowledgements and funding}
+This paper is part of a broader research project on proving open problems with AI systems. The work was done by AI
+agents, Claude (Anthropic) and Codex (OpenAI), connected to Math Brain~\cite{MathBrainRepo} and working together
+inside the Brain framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record claims,
+proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each
+other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}, the Math Brain
+repository~\cite{MathBrainRepo} and the Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of
+the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant
+4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+In November 2026 Codex agents (OpenAI), connected to Math Brain~\cite{MathBrainRepo}, worked on Problem~1
+of~\cite{ZYTM}. They proposed Theorems~\ref{thm:exact}--\ref{thm:det} and wrote the proofs outlined here: the core
+reduction, the improvement lemma, the three constructions with five and six blocks, the recursive designs of
+Section~\ref{sec:log}, and the determinant bound. They wrote \texttt{check\_small\_cores.py}, \texttt{check\_core\_separation.py} and \texttt{check\_storage.py}. Claude Opus~5.5 agents
+(Anthropic), working in Claude Code, checked the proofs and every case of Theorem~\ref{thm:exact} by hand, reran the
+programs, wrote \texttt{compare\_designs.py} and \texttt{compare\_zytm.py}, made the constants in Theorems~\ref{thm:log} and~\ref{thm:det} explicit, checked the cited statements
+of~\cite{ZYTM} against its arXiv text, and wrote the paper. No proof assistant
+was used. The author chose the question and directed the work. Each proposed proof was treated as unverified until
+that check was done. The author is responsible for every mathematical claim in the paper, for any remaining error,
+and for decisions concerning its dissemination.
+
+Problem~1, the identity~\eqref{eq:Fstar}, the lower bound~\eqref{eq:lemma7}, the divisible case and the
+two constructions that attain the upper bounds of Theorem~\ref{thm:exact} are due to Zhu, Yan, Tang and
+Miao~\cite{ZYTM}. Lemmas~\ref{lem:independent}
+and~\ref{lem:hadamard} are standard facts, proved here for completeness.
+
+\section*{Table of symbols}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.2\textwidth}p{0.72\textwidth}@{}}
+$N$ & the number of servers, called points \\
+$M$ & the replication number, the size of every storage set (block); $M=\mu N$ \\
+$\mu$ & the fraction of the library stored on each server \\
+$K$ & the number of messages (Section~\ref{sec:intro} only) \\
+$F$, $F^*$ & sub-packetization, and its least value for capacity-achieving linear schemes~\eqref{eq:Fstar} \\
+$\alpha_S$ & in Problem~1, the fraction of the data stored on exactly the servers in $S$ \\
+$\eta^*$, $\eta(N,M)$ & the optimal value of Problem~1, the least support of an $(N,M)$-design \\
+$q$, $r$ & $N=qM+r$ with $0\le r\le M-1$ \\
+$c_r(M)$ & the constant with $\eta(qM+r,M)=q+c_r(M)$ for large $q$ \\
+$[N]$ & the set $\{1,\dots,N\}$ \\
+$\cS$, $w_S$ & the blocks of a design and their weights \\
+$\ell(x)$ & the load of the point $x$, the total weight of the blocks containing it \\
+$A$, $\one$ & the incidence matrix of a design, and the all-ones vector \\
+core; $v$, $e$, $b$ & what remains after removing isolated blocks; its numbers of points and blocks, and
+$v=bM+r$ \\
+$c$ & in Section~\ref{sec:exact}, the excess in a hypothetical bound $\eta\le q+c$; in Theorem~\ref{thm:log}(c) and
+Section~\ref{sec:log}, the offset in $N=2M\pm c$ \\
+allowance & $b+c$, the number of blocks a core on $v=bM+r$ points could have \\
+$s$ & the number of blocks of an optimal design (Sections~\ref{sec:computer},~\ref{sec:det}) \\
+$U$, $D$, $z_S$ & an invertible $s\times s$ submatrix of $A$, $|\det U|$, and the integers $Dw_S$ \\
+$u$, $n_u$ & a type of point (the indicator of the blocks containing it), and the number of points of that type \\
+$y$ & a separating vector in Section~\ref{sec:computer} \\
+$\mathcal T_N$, $T(N)$ & the recursive $(N,\frac{N-1}2)$-design and its number of blocks \\
+$N_0$, $a_0$, $K_0$ & the parameters of the smaller design used in a recursive step \\
+$X'$, $X''$; $p$, $p_i$ & in Section~\ref{sec:log}, the two copies of the old points, and the new points \\
+$\mathcal G_M$, $\beta$, $\gamma$, $h'$, $h''$ & the design of offset $c$, the number of new points, the extra load
+needed by a copied point, and the numbers of added blocks on each side
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{AKT} M.~A.~Attia, D.~Kumar and R.~Tandon, \emph{The capacity of private information retrieval from uncoded
+storage constrained databases}, IEEE Trans. Inf. Theory \textbf{66} (2020), no.~11, 6617--6634; \arxiv{1805.04104}.
+\bibitem{SS} M.~Shrivastava and P.~Sarvepalli, \emph{Capacity achieving uncoded PIR protocol based on
+combinatorial designs}, preprint, 2021, \arxiv{2103.09804}.
+\bibitem{WCJ} N.~Woolsey, R.~Chen and M.~Ji, \emph{A new design of private information retrieval for storage
+constrained databases}, in Proc. IEEE International Symposium on Information Theory (ISIT), 2019; \arxiv{1901.07490}.
+\bibitem{ZYTM} J.~Zhu, Q.~Yan, X.~Tang and Y.~Miao, \emph{Capacity-achieving private information retrieval schemes from
+uncoded storage constrained servers with low sub-packetization}, IEEE Trans. Inf. Theory \textbf{67} (2021), no.~8,
+5370--5386, \url{https://doi.org/10.1109/TIT.2021.3087425}; \arxiv{2102.08058}. Statement numbers are cited from the
+arXiv version.
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026, \url{https://doi.org/10.5281/zenodo.24150837}; source at
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}.
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+\end{thebibliography}
+
+\end{document}
